@@ -22,6 +22,7 @@ from etl.mlb_interface import catalog as mlb_catalog
 from etl.mlb_model import estimate as mlb_estimate
 from etl.mlb_projection import project as mlb_project
 from etl.offer_lab import catalog as offer_catalog, run as run_offer_lab
+from etl.schedule_comparison import compare as compare_schedules
 from etl.offer_rank import rank as rank_offer_teams
 from etl.player_comparison import directory as comparison_directory, suggestions as comparison_suggestions, compare as compare_players
 
@@ -228,6 +229,14 @@ class Handler(BaseHTTPRequestHandler):
                 else:result=compare_players(calculate,league,query.get('left',[''])[0],query.get('right',[''])[0])
                 self.respond(200,result)
             except (ValueError,TypeError) as error:self.respond(400,{'error':str(error)})
+        elif path == '/api/schedule-comparison':
+            query = parse_qs(url.query)
+            try:
+                self.respond(200, compare_schedules(calculate, query.get('team', [''])[0], query.get('residence', [''])[0], float(query.get('salary', ['0'])[0]), query.get('comparison_team', [None])[0], int(query['year'][0]) if 'year' in query else None, query.get('residence_mode', ['team'])[0], query.get('schedule_mode', ['actual'])[0], query.get('template', ['a'])[0]))
+            except (ValueError, TypeError) as error:
+                self.respond(400, {'error': str(error)})
+        elif path == '/schedule-comparison':
+            self.respond(200, Path(__file__).with_name('schedule-comparison.html').read_bytes(), 'text/html; charset=utf-8')
         elif path == '/api/offers/catalog':
             self.respond(200,offer_catalog())
         elif path == '/offers':
@@ -251,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, Path(__file__).with_name('player.html').read_bytes(), 'text/html; charset=utf-8')
         elif path.startswith('/taxes/') and (path.removeprefix('/taxes/') in {r['id'] for r in load_contracts()} or find_player(path.removeprefix('/taxes/'))):
             self.respond(200, Path(__file__).with_name('tax.html').read_bytes(), 'text/html; charset=utf-8')
-        elif path in ('/tax-breakdown.js', '/tax-breakdown.css', '/compare.js', '/compare.css', '/styles.css', '/home.js', '/player.js', '/common.js', '/projection.js', '/mlb.js', '/mlb.css', '/offers.js', '/offers.css', '/charts.js', '/charts.css'):
+        elif path in ('/schedule-comparison.js', '/tax-breakdown.js', '/tax-breakdown.css', '/compare.js', '/compare.css', '/styles.css', '/home.js', '/player.js', '/common.js', '/projection.js', '/mlb.js', '/mlb.css', '/offers.js', '/offers.css', '/charts.js', '/charts.css'):
             kind = 'text/css' if path.endswith('.css') else 'text/javascript'
             self.respond(200, Path(__file__).with_name(path[1:]).read_bytes(), kind+'; charset=utf-8')
         else:

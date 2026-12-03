@@ -3,7 +3,7 @@ let comparisonPlayers=[],comparisonLeague='NFL',comparisonPick={left:null,right:
 const normalizeComparison=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 async function comparisonJson(path,params){const response=await fetch(path+'?'+new URLSearchParams(params));const result=await response.json();if(!response.ok)throw new Error(result.error||'Comparison unavailable.');return result;}
 function hidePlayerOptions(side){$('compare-'+side+'-options').hidden=true;$('compare-'+side).setAttribute('aria-expanded','false');$('compare-'+side).removeAttribute('aria-activedescendant');}
-function fillComparisonPick(side,p){comparisonPick[side]=p;$('compare-'+side).value=p.name+' · '+p.team;$('compare-'+side+'-base').textContent='Fixed residence: '+p.residence_name;hidePlayerOptions(side);}
+function fillComparisonPick(side,p){comparisonPick[side]=p;$('compare-'+side).value=p.name+' · '+p.team;$('compare-'+side+'-base').textContent='';hidePlayerOptions(side);}
 function selectComparisonPlayer(side,p){
  comparisonEpoch++;$('compare-output').hidden=true;fillComparisonPick(side,p);
  if(side==='left'){
@@ -49,10 +49,11 @@ async function updatePlayerComparison(){
   renderPlayerMatchup(result.players);
   $('compare-notes').replaceChildren();
   for(const p of result.players){const section=text($('compare-notes'),'div','');text(section,'h3',p.name+' · coverage');text(section,'p',p.complete?'Modeled income reconciles to the headline value. Conditional years and tax-model limitations may still apply.':'Partial or unavailable contract estimate. Take-home reflects modeled income only, not the full headline deal.');if(p.excluded_years.length)text(section,'p','Excluded years: '+p.excluded_years.join(', '));if(p.conditional_years.length)text(section,'p','Conditional years: '+p.conditional_years.join(', '));p.notes.forEach(n=>text(section,'p',n));const a=text(section,'a','Open '+p.name+'’s tax information ↗');a.href=p.url;}
-  $('compare-assumptions').textContent=result.assumptions;$('compare-output').hidden=false;$('compare-status').textContent='Comparison ready · '+comparisonLeague+' · fixed team-based residences.';
+  $('compare-assumptions').textContent=result.assumptions;$('compare-output').hidden=false;$('compare-status').textContent='';
  }catch(error){if(epoch===comparisonEpoch)$('compare-status').textContent=error.message;}
 }
 async function loadComparisonLeague(initial=false){
+ document.querySelectorAll('[data-league]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.league===$('compare-league').value)));
  const epoch=++directoryEpoch;comparisonEpoch++;suggestionEpoch++;comparisonLeague=$('compare-league').value;comparisonPick={left:null,right:null};comparisonPlayers=[];$('compare-output').hidden=true;$('compare-suggestions').replaceChildren();
  for(const side of ['left','right']){$('compare-'+side).value='';$('compare-'+side).disabled=true;$('compare-'+side+'-base').textContent='';hidePlayerOptions(side);}
  $('compare-status').textContent='Loading '+comparisonLeague+' players…';
@@ -101,3 +102,5 @@ function renderPlayerMatchup(players){
   const link=text(card,'a','Explore '+p.name+'’s contract ↗','matchup-profile-link');link.href=p.url;
  }
 }
+
+document.querySelectorAll('.league-logo-picker button').forEach(button=>button.addEventListener('click',()=>{if($('compare-league').value===button.dataset.league)return;$('compare-league').value=button.dataset.league;loadComparisonLeague();}));

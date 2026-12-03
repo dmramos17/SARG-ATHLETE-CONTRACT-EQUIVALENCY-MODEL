@@ -297,6 +297,12 @@ function drawWaterfall(host,amounts,detail,ghost){
 function makeWaterfall(anchor,opts){
  opts=opts||{};
  const box=document.createElement('section');box.className='viz-card viz-waterfall';const headingId='viz-waterfall-heading'+(opts.idSuffix||'');box.setAttribute('aria-labelledby',headingId);anchor.after(box);box.hidden=true;
+ const section=document.createElement('section');section.className='viz-card viz-tax-views';anchor.before(section);
+ const title=el(section,'h3','Where modeled income goes');title.id='viz-tax-views-heading'+(opts.idSuffix||'');section.setAttribute('aria-labelledby',title.id);
+ let view='bar';
+ function showView(){anchor.hidden=view!=='bar';box.hidden=view!=='waterfall';}
+ segmented(section,'Tax breakdown view',[{label:'Bar',value:'bar'},{label:'Waterfall',value:'waterfall'}],view,value=>{view=value;showView();});
+ section.append(anchor,box);section.hidden=true;
  let latest=null,who='comparison',year='all';
  const cashWord=(opts.cashLabel||'Reported cash').toLowerCase();
  function render(){
@@ -319,12 +325,12 @@ function makeWaterfall(anchor,opts){
   const ghost=otherResult?{amounts:waterfallAmounts(otherResult,year,opts),code:otherResult.residence,name:stateName(otherResult.residence)}:null;
   if(amounts.label)el(box,'p',amounts.label,'viz-caption');
   const chart=el(box,'div','','viz-waterfall-chart');
-  const detail=el(box,'p','','viz-detail');detail.setAttribute('role','status');detail.setAttribute('aria-live','polite');
+  const detail=document.createElement('p');
   if(ghost&&!ghost.amounts.error){const legend=el(box,'p','','viz-wf-legend');el(legend,'span','','viz-wf-legend-swatch');el(legend,'span','Dashed outline = '+ghost.name+(who==='base'?' (comparison)':' (base)')+'. Federal and payroll tax do not depend on residence, so only the bars that differ are outlined.');chart.before(legend);}
   drawWaterfall(chart,amounts,detail,ghost);
   if(!amounts.error){const gap=ghost&&!ghost.amounts.error?amounts.remaining-ghost.amounts.remaining:0;detail.textContent='Take-home: '+usd(amounts.remaining)+' \u00b7 '+pct(amounts.remaining/amounts.cash*100)+' of '+cashWord+'. Taxes: '+usd(amounts.cash-amounts.remaining)+'.'+(ghost&&Math.abs(gap)>=1?' That is '+usd(Math.abs(gap))+(gap>0?' more':' less')+' than living in '+ghost.name+'.':'');}
  }
- return {box,setData(base,comparison){latest={base,comparison};who=comparison&&base&&comparison.residence!==base.residence?'comparison':(base?'base':'comparison');render();}};
+ return {box,setData(base,comparison){latest={base,comparison};who=comparison&&base&&comparison.residence!==base.residence?'comparison':(base?'base':'comparison');render();section.hidden=!base&&!comparison;showView();}};
 }
 function initWaterfall(){
  const anchor=byId('projection-tax-breakdown');if(!anchor)return;
@@ -349,7 +355,7 @@ function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function initCalendar(){
  const anchor=byId('projection-tax-breakdown');if(!anchor)return;
  const box=document.createElement('section');box.className='viz-card viz-calendar';box.setAttribute('aria-labelledby','viz-calendar-heading');
- (document.querySelector('.viz-waterfall')||anchor).after(box);
+ (anchor.closest('.viz-tax-views')||anchor).after(box);
  let request=0,focusState=null;
  async function load(out){
   const current=++request,player=typeof projectionPlayer!=='undefined'?projectionPlayer:null;if(!player)return;
@@ -600,7 +606,7 @@ const CANADA_COLOR='#b23a48';
 function initMlbCalendar(){
  const anchor=byId('mlb-tax-breakdown');if(!anchor||typeof comparisonValues!=='function')return;
  const box=document.createElement('section');box.className='viz-card viz-calendar viz-mlb-calendar';box.setAttribute('aria-labelledby','viz-mlb-calendar-heading');box.hidden=true;
- const after=anchor.nextElementSibling&&anchor.nextElementSibling.classList.contains('viz-waterfall')?anchor.nextElementSibling:anchor;after.after(box);
+ (anchor.closest('.viz-tax-views')||anchor).after(box);
  const seen={base:null,comparison:null};let year=null,focusKey=null,shownFor=null;
  wrapGlobal('comparisonValues',(prefix,result)=>{
   if(prefix!=='base'&&prefix!=='comparison')return;seen[prefix]=result||null;

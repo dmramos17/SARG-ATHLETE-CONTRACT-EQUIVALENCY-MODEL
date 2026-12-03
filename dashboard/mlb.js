@@ -135,13 +135,13 @@ function renderMlbProjection(base,comparison,stateName,code){
  const reference=base||comparison;
  $('mlb-future-output').hidden=false;
  TaxBreakdown.render($('mlb-tax-breakdown'),[{name:base?stateName(base.residence)+' · Base state':'Ontario, Canada · Base state',result:base,grossKey:'salary'},...(comparison&&(!base||comparison.residence!==base.residence)?[{name:stateName(comparison.residence)+' · Comparison state',result:comparison,grossKey:'salary'}]:[])]);
- $('mlb-future-status').textContent=reference?.annual.length?'Contract window: '+reference.start+'–'+reference.end+'. Published historical schedules and year-specific tax rules through 2026; future years use repeating work patterns and fixed 2026 rules. '+(reference.complete?'Income reconciles to the reported headline value.':'PARTIAL-CONTRACT ESTIMATE. Take-home covers modeled income only, not the full headline deal. ')+(reference.headline_gap?(' Headline/model difference: '+mlbMoney(Math.abs(reference.headline_gap))+' (not taxes).'):''):(reference?.reason||(!base&&!comparison?'Canadian-residence taxes are not modeled. Select a U.S. comparison state.':'No eligible contract salary years.'));
+ $('mlb-future-status').textContent=reference?.annual.length?'Contract window: '+reference.start+'–'+reference.end+'.':(reference?.reason||(!base&&!comparison?'Canadian-residence taxes are not modeled. Select a U.S. comparison state.':'No eligible contract salary years.'));
  $('mlb-future-base-heading').textContent=base?stateName(base.residence)+' · base':'Canada · not modeled';
  $('mlb-future-comparison-heading').textContent=code?stateName(code)+' · comparison':'Choose another state';
  for(const [prefix,result] of [['base',base],['comparison',comparison]]){
   for(const [suffix,key] of [['salary','salary'],['net','remaining'],['tax','total_tax']])$('mlb-future-'+prefix+'-'+suffix).textContent=mlbMoney(result?.[key]);
  }
- $('mlb-future-status').classList.toggle('coverage-warning',!!reference?.annual.length&&!reference.complete);
+ $('mlb-future-status').classList.remove('coverage-warning');
  $('mlb-future-income-label').textContent=reference?.complete?'Modeled contract income':'Modeled income subtotal · partial coverage';
  $('mlb-future-net-label').textContent=reference?.complete?'Estimated contract take-home':'Estimated take-home · modeled income only';
  const parent=$('mlb-future-annual');parent.replaceChildren();

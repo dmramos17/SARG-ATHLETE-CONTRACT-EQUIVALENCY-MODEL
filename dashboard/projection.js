@@ -18,7 +18,7 @@ function renderComparison(out,baseline){
  const baselineName=states[baseline.residence];
  const different=out.residence!==baseline.residence;
  $('baseline-state').textContent=baselineName;
- $('comparison-explanation').textContent=baselineName+' stays as the team-based residence baseline. Picking a state replaces the comparison column. Both columns use the same advanced settings.'+(projectionCoverageComplete(out)?'':' Only known cash years are included in both columns.');
+ $('comparison-explanation').textContent='Contract window: '+out.year_start+'–'+out.year_end+'.';
  $('comparison-cash-label').textContent=projectionCoverageComplete(out)?'Reported cash window':'Modeled cash subtotal';
  $('comparison-net-label').textContent=projectionCoverageComplete(out)?'Estimated take-home · scenario mean':'Take-home · modeled income only';
  $('comparison-tax-label').textContent=projectionCoverageComplete(out)?'Estimated taxes':'Taxes · modeled income only';
@@ -91,28 +91,10 @@ async function loadProjection(){
 fetchContracts();
 
 function renderContractHistory(out,baseline){
- const history=out.history,base=baseline.history;
+ const history=out.history;
  const root=$('contract-history-output');root.replaceChildren();
- if(!history){text(root,'p','Historical contract information is unavailable.');return;}
- text(root,'p','Reported contract start '+history.year_start+' · cash window through '+history.year_end+'. Each year uses its own tax rules. This is separate from the unchanged full-contract forecast; do not add the two totals together.');
- const wrap=text(root,'div','');wrap.className='table-wrap';
- const table=text(wrap,'table','');const head=text(table,'thead','');const headers=text(head,'tr','');
- for(const v of ['Included years only',states[base.residence]+' · Base State',out.residence===base.residence?'Choose another state':states[out.residence]+' · comparison'])text(headers,'th',v);
- const body=text(table,'tbody','');
- for(const [label,key] of [['Reported cash','gross'],['Estimated take-home','remaining'],['Estimated taxes','total_tax']]){
-  const row=text(body,'tr','');text(row,'th',label);text(row,'td',money(base[key]));text(row,'td',out.residence===base.residence?'—':money(history[key]));
- }
- text(root,'p','Included years: '+(history.included_years.join(', ')||'None')+'.'+(history.excluded_years.length?' Excluded years: '+history.excluded_years.join(', ')+'.':''));
- const annualWrap=text(root,'div','');annualWrap.className='table-wrap';
- const annual=text(annualWrap,'table','');text(annual,'caption','Contract start through 2026 · '+states[out.residence]+' residence · year-specific tax rules');
- const annualHead=text(text(annual,'thead',''),'tr','');
- for(const v of ['Year','Reported team','Cash','Federal','Payroll','State','Selected local','Take-home','Coverage'])text(annualHead,'th',v);
- const annualBody=text(annual,'tbody','');
- for(const year of history.annual){
-  const row=text(annualBody,'tr','');
-  for(const v of [year.year,year.team||'Unverified',money(year.cash),...['federal','payroll','state'].map(k=>year.status==='estimated'?money(year[k]):'Unavailable'),year.status!=='estimated'?'Unavailable':year.local_supported?money(year.local):'Not modeled',year.status==='estimated'?money(year.remaining):'Unavailable',year.reason||year.duty_days+' modeled duty days'])text(row,'td',v);
- }
- const details=text(root,'details','');text(details,'summary','Historical assumptions & sources');
- history.notes.forEach(n=>text(details,'p',n));
- for(const source of history.sources){if(!source.url)continue;const a=text(text(details,'p',''),'a',source.name);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';}
+ if(!history){text(root,'p','Historical sources are unavailable.');return;}
+ text(root,'p','These notes describe the historical inputs. The annual contract projection above uses fixed 2025 tax rules for every year.');
+ history.notes.slice(1).forEach(n=>text(root,'p',n));
+ for(const source of history.sources){if(!source.url)continue;const a=text(text(root,'p',''),'a',source.name);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';}
 }

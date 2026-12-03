@@ -33,7 +33,7 @@
   add(container,'p','Whole included contract window, not one year. Each bar represents 100% of modeled income—not the headline value. Hover, tap, or use Tab and Enter to explore.','tax-breakdown-intro');
   const data=series.map(s=>({...s,data:summarize(s.result,s.grossKey)}));
   const body=add(container,'div','','tax-breakdown-bars');
-  const detail=add(container,'div','','tax-breakdown-detail');detail.setAttribute('role','status');detail.setAttribute('aria-live','polite');
+  const detail=document.createElement('div');detail.setAttribute('role','status');detail.setAttribute('aria-live','polite');
   let pinned=null;const buttons=[];
   function show(key,rowIndex){
    const part=parts.find(p=>p.key===key);detail.replaceChildren();
