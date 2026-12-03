@@ -254,13 +254,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(400,{'error':str(error)})
         elif path in ('/mlb', '/mlb/') or path.startswith('/mlb/players/'):
             self.respond(200, Path(__file__).with_name('mlb.html').read_bytes(), 'text/html; charset=utf-8')
-        elif path in ("/", "/index.html"):
+        elif path in ("/", "/home", "/home.html"):
+            self.respond(200, Path(__file__).with_name("home.html").read_bytes(), "text/html; charset=utf-8")
+        elif path in ("/nfl", "/nfl/", "/index.html"):
             self.respond(200, Path(__file__).with_name("index.html").read_bytes(), "text/html; charset=utf-8")
         elif path.startswith('/players/'):
             self.respond(200, Path(__file__).with_name('player.html').read_bytes(), 'text/html; charset=utf-8')
         elif path.startswith('/taxes/') and (path.removeprefix('/taxes/') in {r['id'] for r in load_contracts()} or find_player(path.removeprefix('/taxes/'))):
             self.respond(200, Path(__file__).with_name('tax.html').read_bytes(), 'text/html; charset=utf-8')
-        elif path in ('/schedule-comparison.js', '/tax-breakdown.js', '/tax-breakdown.css', '/compare.js', '/compare.css', '/styles.css', '/home.js', '/player.js', '/common.js', '/projection.js', '/mlb.js', '/mlb.css', '/offers.js', '/offers.css', '/charts.js', '/charts.css'):
+        elif path in ('/landing.js', '/landing.css', '/schedule-comparison.js', '/tax-breakdown.js', '/tax-breakdown.css', '/compare.js', '/compare.css', '/styles.css', '/home.js', '/player.js', '/common.js', '/projection.js', '/mlb.js', '/mlb.css', '/offers.js', '/offers.css', '/charts.js', '/charts.css'):
             kind = 'text/css' if path.endswith('.css') else 'text/javascript'
             self.respond(200, Path(__file__).with_name(path[1:]).read_bytes(), kind+'; charset=utf-8')
         else:

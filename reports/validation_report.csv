@@ -1,0 +1,44 @@
+group,check,expected,actual,tolerance,status,source,note
+A. Federal & payroll,Federal tax at the 37% threshold (single),"$192,979","$192,979",±$1,PASS,IRS Rev. Proc. 2025-32 (2026 brackets),
+A. Federal & payroll,Federal tax at the 37% threshold (mfj),"$206,584","$206,584",±$1,PASS,IRS Rev. Proc. 2025-32 (2026 brackets),
+A. Federal & payroll,Payroll tax on $10M wages (SS cap + Medicare + 0.9% surtax),"$244,639","$244,639",±$1,PASS,"SSA 2026 wage base $184,500; IRC §3101(b)",
+A. Federal & payroll,Federal tax is the same for every residence,$0 spread,$0.00,<$1,PASS,Model rule: federal tax ignores state,Residence changes state tax only.
+B. State top rates,CA top marginal rate on wages at $5M,13.30%,13.30%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,NJ top marginal rate on wages at $5M,10.75%,10.75%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,NY top marginal rate on wages at $5M,10.30%,10.30%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,NY 10.3% applies from $5M to $25M; benefit recapture is not modeled.
+B. State top rates,MN top marginal rate on wages at $5M,9.85%,9.85%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,MA top marginal rate on wages at $5M,9.00%,9.00%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,WI top marginal rate on wages at $5M,7.65%,7.65%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,MD top marginal rate on wages at $5M,6.50%,6.50%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,State rate only; Maryland county tax is counted separately as local tax.
+B. State top rates,GA top marginal rate on wages at $5M,4.99%,4.99%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,HB 463 (2026) cut Georgia's rate to 4.99%.
+B. State top rates,IL top marginal rate on wages at $5M,4.95%,4.95%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,PA top marginal rate on wages at $5M,3.07%,3.07%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,OH top marginal rate on wages at $5M,2.75%,2.75%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,AZ top marginal rate on wages at $5M,2.50%,2.50%,±0.05 pts,PASS,Tax Foundation 2026 state rate table,
+B. State top rates,The 9 no-wage-tax states charge residents $0,$0,$0.00,<$1,PASS,Tax Foundation 2026,"AK, FL, NV, NH, SD, TN, TX, WA, WY"
+C. Jock-tax mechanics,"California effective-rate method: $100K total, $10K in CA",$574,$573.86,±$1,PASS,"Walczak, Tax Foundation (Sept. 9, 2026) worked example",
+C. Jock-tax mechanics,Massachusetts visitor below the surtax line pays 5% of MA-sourced pay,"$11,659","$11,659",±$50,PASS,830 CMR 62.5A.2; Mass. DOR 2026 Form 1-ES,2 of 170 duty days on a $19.82M salary.
+C. Jock-tax mechanics,Texas resident working only in no-tax states owes $0 state tax,$0,$0.00,<$1,PASS,Model rule,
+C. Jock-tax mechanics,Resident credit: NY resident with CA road days,"between $3,054,714 and $3,278,293","$3,098,604",range,PASS,Walczak 2026; resident credit capped at home rate,Total state tax is above NY-only tax but below NY + CA added together.
+C. Jock-tax mechanics,DC does not tax a nonresident's wages,$0,$0.00,<$1,PASS,D.C. Code (no nonresident wage tax); project Week 3 memo,
+D. Duty-day calendars,NFL: every team's 2025 duty days fall in a realistic range,150–200 days (Tax Foundation ~170),143–174 days across 32 teams,150–200,REVIEW,Tax Foundation presumption (~170); NTUF (166),"19 teams have calendars under 150 days (ARI, ATL, CAR, CHI, CIN, CLE, DAL, IND, JAX, LV, MIA, NE, NO, NYG, NYJ, PIT, SEA, SF, TEN). Each calendar ends at the team's last 2025 game, so teams without playoff games run shorter; outside estimates of ~170 count more days. Fewer total days means each road day is a slightly larger share of pay, so road-state tax is slightly higher for these teams."
+D. Duty-day calendars,"NFL: state days + unsourced days add up to the total, for every team",0 mismatches,0 mismatches,exact,PASS,Model rule (duty-day ratio denominator),
+D. Duty-day calendars,"MLB: one player per club, latest season duty days",200–260 days (~230 expected),223–259 days across 30 clubs,200–260,PASS,FanGraphs (2012) ~220; project MLB review ~229,
+D. Duty-day calendars,MLB: share of duty days in spring training,about 15–25%,17% on average,15–25%,PASS,Project MLB literature review (~19%),
+E. Model behaviour,Take-home always rises when salary rises (10 states × 6 salaries),60 of 60 increasing,60 of 60,all,PASS,Model rule,
+E. Model behaviour,Total tax rate stays between 0% and 60% of pay,0–60%,41.4%–52.5%,0–60%,PASS,Model rule (top federal 37% + payroll + top state 13.3%),
+E. Model behaviour,"No-wage-tax states tie for the best residence (Bills 2025 calendar, $58M)",all 9 tied,"9 tied: AK, FL, NH, NV, SD, TN, TX, WA, WY",exact,PASS,Model rule,
+E. Model behaviour,California is the costliest residence for a high earner,CA,CA,exact,PASS,"Tax Foundation 2026 (CA has the highest top rate, 13.3%)",
+F. Tools,Break-even round trip: NFL BUF → HOU,take-home gap ≤ $1,"$0.15 (break-even $25,112,362/yr)",±$1,PASS,Offer Lab solver,"Solve for Team B's salary, then re-run the comparison at that salary."
+F. Tools,Break-even round trip: NFL LAC → MIA,take-home gap ≤ $1,"$0.24 (break-even $23,730,374/yr)",±$1,PASS,Offer Lab solver,
+F. Tools,Break-even round trip: NFL NE → SEA,take-home gap ≤ $1,"$0.16 (break-even $25,897,187/yr)",±$1,PASS,Offer Lab solver,
+F. Tools,Break-even round trip: MLB NYY → TB,take-home gap ≤ $1,"$0.42 (break-even $25,811,740/yr)",±$1,PASS,Offer Lab solver,
+F. Tools,Break-even round trip: MLB LAD → TEX,take-home gap ≤ $1,"$0.47 (break-even $24,553,451/yr)",±$1,PASS,Offer Lab solver,
+F. Tools,Break-even against the same team and state returns the same offer,$0 difference,$0.00,±$1,PASS,Offer Lab solver,
+F. Tools,Every-team ranking: Offer A's own row is $0 and the list is sorted,$0 and sorted,"$0.00, sorted=True",exact,PASS,offer_rank.py,
+F. Tools,Every-team ranking: top 5 MLB clubs are in no-wage-tax states,5 of 5,"5 of 5 (FL, TX, FL, TX, WA)",5 of 5,PASS,Tax Foundation 2026 (no wage tax),
+F. Tools,Schedule comparison: a team against itself (same year) differs by $0,$0,$0.00,<$1,PASS,schedule_comparison.py,
+G. Outside benchmark,Dak Prescott 2026 total tax (Texas resident),about $15.1M,"$15,998,028 (+6%)",±10%,PASS,"Walczak, Tax Foundation jock tax calculator (Sept. 9, 2026)",Model uses $40.0M of 2026 cash; Tax Foundation's pay figure may differ.
+G. Outside benchmark,Dak Prescott 2026 tax to states and cities (non-federal),about $365K,"$297,717 (-18%)",±25%,PASS,"Walczak, Tax Foundation jock tax calculator (Sept. 9, 2026)",Depends on the modeled road schedule and duty-day total; Tax Foundation's 2026 schedule assumptions are not published in detail.
+H. Data coverage,NFL players with reported 2025 cash,≥ 95%,98.1% (2214 of 2257),≥ 95%,PASS,nflverse / OverTheCap snapshot,
+H. Data coverage,MLB players with at least one modeled tax year,≥ 80%,87.1% (955 of 1097),≥ 80%,PASS,"MLB Stats API active rosters (Nov 5, 2026)",
