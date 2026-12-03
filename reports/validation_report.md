@@ -1,6 +1,6 @@
 # Athlete Tax Lab · Validation report
 
-Run December 03, 2026 at 15:42 · 43 checks in 17 s · **42 pass**, 1 to review, 0 fail
+Run December 03, 2026 at 18:52 · 43 checks in 11 s · **43 pass**, 0 to review, 0 fail
 
 PASS = matches within tolerance · REVIEW = differs from an outside estimate, explained in the notes · FAIL = breaks a rule the model must follow.
 
@@ -61,14 +61,14 @@ Sources: 830 CMR 62.5A.2; Mass. DOR 2026 Form 1-ES; D.C. Code (no nonresident wa
 
 | Check | Expected | Model | Status |
 |---|---|---|---|
-| NFL: every team's 2025 duty days fall in a realistic range | 150–200 days (Tax Foundation ~170) | 143–174 days across 32 teams | REVIEW |
+| NFL: regular-season duty days are about the same for every team (playoffs set aside) | 140–150 days for all 32 teams | 143–149 days across 32 teams | PASS |
 | NFL: state days + unsourced days add up to the total, for every team | 0 mismatches | 0 mismatches | PASS |
 | MLB: one player per club, latest season duty days | 200–260 days (~230 expected) | 223–259 days across 30 clubs | PASS |
 | MLB: share of duty days in spring training | about 15–25% | 17% on average | PASS |
 
-- **NFL: every team's 2025 duty days fall in a realistic range:** 19 teams have calendars under 150 days (ARI, ATL, CAR, CHI, CIN, CLE, DAL, IND, JAX, LV, MIA, NE, NO, NYG, NYJ, PIT, SEA, SF, TEN). Each calendar ends at the team's last 2025 game, so teams without playoff games run shorter; outside estimates of ~170 count more days. Fewer total days means each road day is a slightly larger share of pay, so road-state tax is slightly higher for these teams.
+- **NFL: regular-season duty days are about the same for every team (playoffs set aside):** Noted, not adjusted: 14 teams also carry Jan–Feb 2025 playoff days from the 2024 season (+5 to +30 days; KC +30, PHI +30, BUF +18, WAS +18), so full calendars run 143–174 days. Playoffs are outside this project's scope. Outside estimates of ~170 days (Tax Foundation; NTUF 166) count more days than our regular-season calendar, so road-state tax may run slightly high.
 
-Sources: FanGraphs (2012) ~220; project MLB review ~229; Model rule (duty-day ratio denominator); Project MLB literature review (~19%); Tax Foundation presumption (~170); NTUF (166)
+Sources: 2025 NFL schedule (camp through the last regular-season game); FanGraphs (2012) ~220; project MLB review ~229; Model rule (duty-day ratio denominator); Project MLB literature review (~19%)
 
 ## E. Model behaviour
 

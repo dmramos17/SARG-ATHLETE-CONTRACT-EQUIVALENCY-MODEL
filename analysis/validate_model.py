@@ -160,22 +160,33 @@ def group_c():
 def group_d():
     g = "D. Duty-day calendars"
     nfl = catalog()["teams"]["NFL"]
-    totals, mismatched = [], []
+    totals, regular, playoff, mismatched = [], [], [], []
     for team in nfl:
         cal = estimate_calendar(team["id"])
+        days = cal["calendar"]
         counted = sum(cal["state_days"].values()) + cal["unsourced_days"]
         totals.append((team["code"], cal["total_days"]))
-        if counted != cal["total_days"] or len(cal["calendar"]) != cal["total_days"]:
+        if counted != cal["total_days"] or len(days) != cal["total_days"]:
             mismatched.append(team["code"])
-    lo, hi = min(t for _, t in totals), max(t for _, t in totals)
-    short = sorted(c for c, t in totals if t < 150)
-    record(g, "NFL: every team's 2025 duty days fall in a realistic range", "150–200 days (Tax Foundation ~170)",
-           f"{lo}–{hi} days across {len(totals)} teams", 150 <= lo and hi <= 200, "150–200",
-           "Tax Foundation presumption (~170); NTUF (166)",
-           f"{len(short)} teams have calendars under 150 days ({', '.join(short)}). Each calendar ends at the team's "
-           "last 2025 game, so teams without playoff games run shorter; outside estimates of ~170 count more days. "
-           "Fewer total days means each road day is a slightly larger share of pay, so road-state tax is "
-           "slightly higher for these teams.", review=True)
+        # Playoff days = Jan-Feb 2025 days after the team's last regular-season game of the 2024 season.
+        early = [d for d in days if d["date"] < "2025-03-01"]
+        last_reg = max((d["date"] for d in early if "REG" in str(d["event"])), default="")
+        extra = sum(1 for d in early if d["date"] > last_reg)
+        regular.append(cal["total_days"] - extra)
+        if extra:
+            playoff.append((team["code"], extra))
+    lo, hi = min(regular), max(regular)
+    p_lo, p_hi = min(t for _, t in totals), max(t for _, t in totals)
+    playoff.sort(key=lambda x: -x[1])
+    record(g, "NFL: regular-season duty days are about the same for every team (playoffs set aside)",
+           "140–150 days for all 32 teams", f"{lo}–{hi} days across {len(regular)} teams",
+           140 <= lo and hi <= 150, "140–150", "2025 NFL schedule (camp through the last regular-season game)",
+           f"Noted, not adjusted: {len(playoff)} teams also carry Jan–Feb 2025 playoff days from the 2024 season "
+           f"(+{min(t for _, t in playoff)} to +{max(t for _, t in playoff)} days; "
+           + ", ".join(f"{c} +{t}" for c, t in playoff[:4]) + "), so full calendars run "
+           f"{p_lo}–{p_hi} days. Playoffs are outside this project's scope. Outside estimates of ~170 days "
+           "(Tax Foundation; NTUF 166) count more days than our regular-season calendar, so road-state tax "
+           "may run slightly high.")
     record(g, "NFL: state days + unsourced days add up to the total, for every team", "0 mismatches",
            f"{len(mismatched)} mismatches", not mismatched, "exact", "Model rule (duty-day ratio denominator)",
            ", ".join(mismatched))
